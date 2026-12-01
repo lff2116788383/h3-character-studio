@@ -1,0 +1,53 @@
+{
+ "schema_version": 1,
+ "id": "swordsman_arpg",
+ "version": "v2",
+ "default_direction": "right",
+ "size": [
+  256,
+  256
+ ],
+ "pivot": [
+  128,
+  240
+ ],
+ "pixel_size": 0.009,
+ "directions": {
+  "right": {
+   "manifest": "right/animation.json",
+   "idle_frame": 9,
+   "generation": "class-pipeline-gpt"
+  }
+ },
+ "stationary_behavior": "Hold a reviewed balanced frame from the current direction; no separately generated idle animation.",
+ "motions": {
+  "right": {
+   "walk": "right/animation.json",
+   "idle": "motions/idle/animation.json",
+   "battle_idle": "motions/battle_idle/animation.json",
+   "run": "motions/run/animation.json",
+   "dodge": "motions/dodge/animation.json",
+   "jump": "motions/jump/animation.json",
+   "fall": "motions/fall/animation.json",
+   "land": "motions/land/animation.json",
+   "attack1": "motions/attack1/animation.json",
+   "attack2": "motions/attack2/animation.json",
+   "attack3": "motions/attack3/animation.json",
+   "dash_attack": "motions/dash_attack/animation.json",
+   "air_attack": "motions/air_attack/animation.json",
+   "heavy_attack": "motions/heavy_attack/animation.json",
+   "skill1": "motions/skill1/animation.json",
+   "skill2": "motions/skill2/animation.json",
+   "ultimate": "motions/ultimate/animation.json",
+   "victory": "motions/victory/animation.json",
+   "hit_light": "motions/hit_light/animation.json",
+   "hit_heavy": "motions/hit_heavy/animation.json",
+   "knockback": "motions/knockback/animation.json",
+   "knocked_down": "motions/knocked_down/animation.json",
+   "death": "motions/death/animation.json",
+   "pick_up": "motions/pick_up/animation.json",
+   "interact": "motions/interact/animation.json"
+  }
+ },
+ "notes": "drop-in 兼容 crescent-traveler v1 契约; v2 起多方向(right/up/down) walk drop-in + per-direction motions/; idle/attack/death 走 motions/, 多 clip 播放支持见 docs/multi_clip_proposal.md。"
+}

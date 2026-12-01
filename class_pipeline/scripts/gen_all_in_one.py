@@ -9,8 +9,11 @@ run/hit 六行全部成完整序列, 仅 attack2 行 c3 跳格+c5 跑偏 → 缺
 用法:
   python gen_all_in_one.py --class-dir class_pipeline/swordsman
   python gen_all_in_one.py --class-dir class_pipeline/swordsman --out <path>   # 重抽: 先删旧产物
+  python gen_all_in_one.py --class-dir class_pipeline/swordsman_arpg \
+      --layout swordsman_arpg/layout_arpg.py --batch 1   # 外置布局: 每锅 8 行切片
 """
 import argparse
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -61,11 +64,39 @@ PROMPT_HEAD_TRANSPARENT = (
 )
 
 
-def build_prompt(transparent: bool = False, facing: str = "right") -> str:
-    head = PROMPT_HEAD_TRANSPARENT if transparent else PROMPT_HEAD_MAGENTA
+def load_layout(path: Path) -> dict:
+    """加载外置布局模块(python 文件), 返回可覆盖的常量字典。
+    识别字段: ROW_LAYOUT(必填, 同动作多行允许)、PROMPT_HEAD_TRANSPARENT、
+    PROMPT_HEAD_MAGENTA、FACING_TEXT、IDENTITY(可选, 配合 *_ARPG 头模板)。
+    """
+    spec = importlib.util.spec_from_file_location("arpg_layout", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    out = {"ROW_LAYOUT": list(mod.ROW_LAYOUT)}
+    for key in ("PROMPT_HEAD_TRANSPARENT", "PROMPT_HEAD_MAGENTA", "FACING_TEXT"):
+        if hasattr(mod, key):
+            out[key] = getattr(mod, key)
+    # 带身份占位的头模板: {identity} 由模块内 IDENTITY_* 字段或 identity 参数填充
+    if hasattr(mod, "PROMPT_HEAD_TRANSPARENT_ARPG"):
+        out["PROMPT_HEAD_TRANSPARENT"] = mod.PROMPT_HEAD_TRANSPARENT_ARPG
+        out["_identity"] = getattr(mod, "IDENTITY_ARPG", "")
+    if hasattr(mod, "PROMPT_HEAD_MAGENTA_ARPG"):
+        out["PROMPT_HEAD_MAGENTA"] = mod.PROMPT_HEAD_MAGENTA_ARPG
+        out.setdefault("_identity", getattr(mod, "IDENTITY_ARPG", ""))
+    return out
+
+
+def build_prompt(transparent: bool = False, facing: str = "right",
+                 row_layout=None, head_transparent: str | None = None,
+                 head_magenta: str | None = None, facing_text: dict | None = None,
+                 identity: str | None = None) -> str:
+    head = (head_transparent if transparent else head_magenta) or (
+        PROMPT_HEAD_TRANSPARENT if transparent else PROMPT_HEAD_MAGENTA)
+    faces = facing_text or FACING_TEXT
     lines = [head.format(cols=COLS, rows=ROWS, total=COLS * ROWS,
-                         facing=FACING_TEXT[facing])]
-    for i, (motion, desc) in enumerate(ROW_LAYOUT, 1):
+                         facing=faces[facing],
+                         identity=identity or "")]
+    for i, (motion, desc) in enumerate(row_layout or ROW_LAYOUT, 1):
         lines.append(f"第{i}行{COLS}格={desc}；")
     return "".join(lines)
 
@@ -73,7 +104,7 @@ def build_prompt(transparent: bool = False, facing: str = "right") -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--class-dir", required=True, type=Path, help="如 classes/swordsman")
-    ap.add_argument("--portrait", type=Path, help="定稿立绘(斗笠形态); 默认 portraits/lihui_hat.png")
+    ap.add_argument("--portrait", type=Path, help="定稿立绘; 默认 portraits/lihui_hat.png(或 layout 同名)")
     ap.add_argument("--walk-master", type=Path, help="默认 masters/walk_master.png")
     ap.add_argument("--attack-master", type=Path, help="默认 masters/attack_master.png")
     ap.add_argument("--out", type=Path, help="输出 sheet; 默认 sheets/all_in_one_v{n}.png")
@@ -81,13 +112,39 @@ def main() -> int:
     ap.add_argument("--transparent", action="store_true",
                     help="透明直出(background=transparent, 真 RGBA, 免抠图); "
                          "输出命名 all_in_one_transparent_v<n>.png")
-    ap.add_argument("--facing", choices=list(FACING_TEXT), default="right",
+    ap.add_argument("--facing", choices=["right", "up", "down"], default="right",
                     help="朝向: right(默认)/up(背面)/down(正面); 非 right 时输出命名 "
                          "all_in_one_transparent_<facing>_v<n>.png, 母版需对应转向版")
+    ap.add_argument("--layout", type=Path,
+                    help="外置布局 python 文件(如 swordsman_arpg/layout_arpg.py); "
+                         "覆盖 ROW_LAYOUT/PROMPT_HEAD/FACING_TEXT")
+    ap.add_argument("--batch", type=int,
+                    help="--layout 时按每 8 行切片: 1=行1-8, 2=行9-16 ...; "
+                         "输出命名 all_in_one_transparent_b<n>[_<facing>_]v<k>.png")
     args = ap.parse_args()
 
     cd = args.class_dir
-    portrait = args.portrait or cd / "portraits" / "lihui_hat.png"
+    row_layout = ROW_LAYOUT
+    head_t = head_m = None
+    faces = FACING_TEXT
+    identity = None
+    if args.layout:
+        lay = load_layout(args.layout)
+        row_layout = lay["ROW_LAYOUT"]
+        head_t = lay.get("PROMPT_HEAD_TRANSPARENT")
+        head_m = lay.get("PROMPT_HEAD_MAGENTA")
+        faces = lay.get("FACING_TEXT", FACING_TEXT)
+        identity = lay.get("_identity")
+        if args.batch is None:
+            raise SystemExit("--layout 需要配合 --batch(每 8 行一锅)")
+        lo, hi = (args.batch - 1) * ROWS, args.batch * ROWS
+        row_layout = row_layout[lo:hi]
+        if not row_layout:
+            raise SystemExit(f"--batch {args.batch} 超出布局行数({len(lay['ROW_LAYOUT'])} 行)")
+
+    portrait = args.portrait or cd / "portraits" / "lihui_ponytail.jpg"
+    if not portrait.exists():
+        portrait = cd / "portraits" / "lihui_hat.png"
     if args.walk_master:
         walk_master = args.walk_master
     elif args.facing == "right":
@@ -101,7 +158,12 @@ def main() -> int:
     else:
         attack_master = cd / "masters" / f"attack_master_{args.facing}.png"
     if args.transparent:
-        suffix = "" if args.facing == "right" else f"_{args.facing}"
+        parts = ["all_in_one_transparent"]
+        if args.batch is not None:
+            parts.append(f"b{args.batch}")
+        if args.facing != "right":
+            parts.append(args.facing)
+        suffix = "_" + "_".join(parts[1:]) if len(parts) > 1 else ""
         out = args.out or cd / "sheets" / f"all_in_one_transparent{suffix}_v{args.version}.png"
     else:
         out = args.out or cd / "sheets" / f"all_in_one_v{args.version}.png"
@@ -110,7 +172,9 @@ def main() -> int:
         if not ref.exists():
             raise SystemExit(f"缺少参考图: {ref}")
 
-    prompt = build_prompt(transparent=args.transparent, facing=args.facing)
+    prompt = build_prompt(transparent=args.transparent, facing=args.facing,
+                          row_layout=row_layout, head_transparent=head_t,
+                          head_magenta=head_m, facing_text=faces, identity=identity)
     generate_img2img(prompt, [portrait, walk_master, attack_master], out,
                      size=SIZE, transparent=args.transparent)
     print(f"[done] {out}\n[prompt 长度] {len(prompt)} 字")

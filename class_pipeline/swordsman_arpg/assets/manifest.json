@@ -1,0 +1,326 @@
+{
+ "schema": "class-assets-v2",
+ "class": "swordsman_arpg",
+ "directions": {
+  "right": {
+   "source_sheets": [
+    "all_in_one_transparent_b1_v1.png",
+    "all_in_one_transparent_b2_v1.png",
+    "all_in_one_transparent_b3_v1.png",
+    "all_in_one_transparent_b4_v1.png",
+    "hd_attack1_v1.png",
+    "hd_attack2_v1.png",
+    "hd_attack3_v1.png",
+    "hd_heavy_attack_v1.png",
+    "hd_dash_attack_v1.png",
+    "hd_air_attack_v1.png",
+    "hd_skill1_v1.png",
+    "hd_skill2_v1.png",
+    "hd_ultimate_v1.png",
+    "hd_skill2_v2.png",
+    "hd_air_attack_v2.png",
+    "hd_attack3_v2.png",
+    "hd_heavy_attack_v2.png",
+    "hd_dash_attack_v2.png",
+    "hd_skill2_v3.png"
+   ],
+   "pipeline": "transparent-native+hd-mixed",
+   "motions": {
+    "walk": {
+     "sheet": "walk.png",
+     "cols": 27,
+     "frames": 27,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 24,
+     "loop": true
+    },
+    "idle": {
+     "sheet": "idle.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 8,
+     "loop": true
+    },
+    "battle_idle": {
+     "sheet": "battle_idle.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 6,
+     "loop": true
+    },
+    "run": {
+     "sheet": "run.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 14,
+     "loop": true
+    },
+    "dodge": {
+     "sheet": "dodge.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 20,
+     "loop": false
+    },
+    "jump": {
+     "sheet": "jump.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 24,
+     "loop": false
+    },
+    "fall": {
+     "sheet": "fall.png",
+     "cols": 4,
+     "frames": 4,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 12,
+     "loop": true
+    },
+    "land": {
+     "sheet": "land.png",
+     "cols": 4,
+     "frames": 4,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 24,
+     "loop": false
+    },
+    "attack1": {
+     "sheet": "attack1.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      267,
+      357
+     ],
+     "fps": 24,
+     "loop": false,
+     "hd": true,
+     "src_grid": "4x2"
+    },
+    "attack2": {
+     "sheet": "attack2.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      286,
+      350
+     ],
+     "fps": 24,
+     "loop": false,
+     "hd": true,
+     "src_grid": "4x2"
+    },
+    "attack3": {
+     "sheet": "attack3.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      300,
+      341
+     ],
+     "fps": 24,
+     "loop": false,
+     "hd": true,
+     "src_grid": "4x2"
+    },
+    "dash_attack": {
+     "sheet": "dash_attack.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      278,
+      283
+     ],
+     "fps": 24,
+     "loop": false,
+     "hd": true,
+     "src_grid": "4x2"
+    },
+    "air_attack": {
+     "sheet": "air_attack.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      280,
+      305
+     ],
+     "fps": 24,
+     "loop": false,
+     "hd": true,
+     "src_grid": "4x2"
+    },
+    "heavy_attack": {
+     "sheet": "heavy_attack.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      278,
+      347
+     ],
+     "fps": 20,
+     "loop": false,
+     "hd": true,
+     "src_grid": "4x2"
+    },
+    "skill1": {
+     "sheet": "skill1.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      283,
+      350
+     ],
+     "fps": 18,
+     "loop": false,
+     "hd": true,
+     "src_grid": "4x2"
+    },
+    "skill2": {
+     "sheet": "skill2.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      284,
+      344
+     ],
+     "fps": 20,
+     "loop": false,
+     "hd": true,
+     "src_grid": "4x2"
+    },
+    "ultimate": {
+     "sheet": "ultimate.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      297,
+      342
+     ],
+     "fps": 18,
+     "loop": false,
+     "hd": true,
+     "src_grid": "4x2"
+    },
+    "victory": {
+     "sheet": "victory.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 8,
+     "loop": true
+    },
+    "hit_light": {
+     "sheet": "hit_light.png",
+     "cols": 3,
+     "frames": 3,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 24,
+     "loop": false
+    },
+    "hit_heavy": {
+     "sheet": "hit_heavy.png",
+     "cols": 5,
+     "frames": 5,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 20,
+     "loop": false
+    },
+    "knockback": {
+     "sheet": "knockback.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 24,
+     "loop": false
+    },
+    "knocked_down": {
+     "sheet": "knocked_down.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 16,
+     "loop": false
+    },
+    "death": {
+     "sheet": "death.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 14,
+     "loop": false
+    },
+    "pick_up": {
+     "sheet": "pick_up.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 12,
+     "loop": false
+    },
+    "interact": {
+     "sheet": "interact.png",
+     "cols": 8,
+     "frames": 8,
+     "cell": [
+      256,
+      256
+     ],
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "source_sheet": "all_in_one_transparent_b4_v1.png"
+  }
+ }
+}

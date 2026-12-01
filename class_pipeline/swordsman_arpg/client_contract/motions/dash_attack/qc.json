@@ -1,0 +1,5 @@
+{
+ "adjacent_iou_mean": 0.529,
+ "adjacent_iou_min": 0.461,
+ "loop_closure_iou": 0.543
+}

@@ -68,12 +68,14 @@ _PROMPT_BG = {
 }
 
 
-def build_prompt(motion: str, poses: str, sheet: Path, transparent: bool, facing: str) -> str:
+def build_prompt(motion: str, poses: str, sheet: Path, transparent: bool, facing: str,
+                 identity: str | None = None) -> str:
     bg = _PROMPT_BG["transparent" if transparent else "magenta"]
+    ident = identity or IDENTITY
     return (
         f"一张单行 8 格横条 sprite 动作表（8列×1行），水平居中排列在画面中部，"
         f"每格一个全身角色，{bg}"
-        f"角色与画风严格同第一张参考图（全动作总表）中{motion}行的风格与配色：{IDENTITY}"
+        f"角色与画风严格同第一张参考图（全动作总表）中{motion}行的风格与配色：{ident}"
         f"{IDENTITY_TAIL[facing]}"
         f"动作={poses}。第二张参考图是该动作的母版姿势参考。"
         f"（当前 sheet: {sheet.name}）"
@@ -92,6 +94,8 @@ def main() -> int:
                     help="朝向(补 up/down 方向 sheet 时必传); 默认 right")
     ap.add_argument("--sheet", type=Path, help="被修的大 sheet; 默认 sheets/ 下最新同底型同朝向 all_in_one*")
     ap.add_argument("--attack-master", type=Path, help="姿势参考; 默认 masters/attack_master[_<facing>].png")
+    ap.add_argument("--identity", type=str,
+                    help="覆盖身份契约描述(外置布局角色用, 如 swordsman_arpg 摘马尾形态)")
     ap.add_argument("--version", type=int, default=1, help="输出命名 <motion>_row_fix[_transparent][_facing]_v<n>.png")
     args = ap.parse_args()
 
@@ -122,7 +126,8 @@ def main() -> int:
     if args.transparent and facing != "right":
         tag += f"_{facing}"
     out = cd / "sheets" / f"{args.motion}_{tag}_v{args.version}.png"
-    generate_img2img(build_prompt(args.motion, poses, sheet, args.transparent, facing),
+    generate_img2img(build_prompt(args.motion, poses, sheet, args.transparent, facing,
+                                  identity=args.identity),
                      [sheet, attack_master], out, size=SIZE, transparent=args.transparent)
     print(f"[done] {out}")
     if args.transparent:
